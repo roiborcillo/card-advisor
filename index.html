@@ -1,0 +1,535 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#1B1A18;
+    --ink-soft:#242220;
+    --ink-softer:#322F2B;
+    --paper:#F2EEE3;
+    --paper-dim:#E4DFCF;
+    --brass:#C9A15D;
+    --brass-bright:#E0BE7E;
+    --brass-dim:#A9895E;
+    --petrol:#2E5754;
+    --petrol-bright:#3F7A76;
+    --petrol-dim:#24403E;
+    --rust:#B54B32;
+    --stone:#6B655A;
+    --text-hi:#F2EEE3;
+    --text-mid:#B9B4A8;
+    --text-low:#87817D;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  #wallet-root{
+    background:var(--ink);
+    color:var(--text-hi);
+    font-family:'IBM Plex Sans',sans-serif;
+    min-height:100%;
+    padding:0;
+  }
+  #wallet-root .wrap{max-width:760px;margin:0 auto;padding:40px 24px 64px;}
+
+  /* ---------- Hero ---------- */
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--brass-bright);margin-bottom:10px;display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--brass-bright);display:inline-block;}
+  h1.headline{
+    font-family:'Fraunces',serif;font-weight:700;font-optical-sizing:auto;
+    font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 12px;letter-spacing:-.01em;
+  }
+  p.sub{color:var(--text-mid);font-size:15.5px;line-height:1.55;max-width:46ch;margin:0 0 32px;}
+
+  /* ---------- Card fan ---------- */
+  .fan-stage{
+    position:relative;height:150px;margin:0 0 28px;
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .fan{position:relative;width:100%;max-width:520px;height:130px;}
+  .mini-card{
+    position:absolute;bottom:0;left:50%;
+    width:118px;height:74px;border-radius:9px;
+    padding:9px 10px;
+    background:linear-gradient(155deg,var(--ink-softer),var(--ink-soft));
+    border:1px solid rgba(242,238,227,.08);
+    box-shadow:0 8px 18px rgba(0,0,0,.35);
+    transition:transform .5s cubic-bezier(.2,.8,.2,1), opacity .4s ease, box-shadow .4s ease;
+    transform-origin:bottom center;
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .mini-card .stripe{width:22px;height:4px;border-radius:2px;}
+  .mini-card .lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text-mid);letter-spacing:.02em;line-height:1.25;}
+  .mini-card.dim{opacity:.4;filter:saturate(.6);}
+  .mini-card.active{box-shadow:0 14px 28px rgba(224,190,126,.25);border-color:var(--brass-bright);}
+
+  /* ---------- Input row ---------- */
+  .terminal{
+    display:flex;gap:10px;margin-bottom:6px;
+  }
+  .terminal input{
+    flex:1;background:var(--ink-soft);border:1px solid rgba(242,238,227,.14);
+    border-radius:8px;padding:14px 16px;color:var(--text-hi);
+    font-family:'IBM Plex Mono',monospace;font-size:14.5px;
+    outline:none;transition:border-color .2s ease;
+  }
+  .terminal input:focus{border-color:var(--brass-bright);}
+  .terminal input::placeholder{color:var(--text-low);}
+  .terminal button{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;
+    background:var(--brass-bright);color:var(--ink);border:none;border-radius:8px;
+    padding:0 22px;font-weight:600;cursor:pointer;transition:transform .15s ease, background .2s ease;
+  }
+  .terminal button:hover:not(:disabled){background:var(--paper);}
+  .terminal button:active:not(:disabled){transform:scale(.96);}
+  .terminal button:disabled{opacity:.5;cursor:default;}
+  .terminal button:focus-visible, .terminal input:focus-visible{outline:2px solid var(--brass-bright);outline-offset:2px;}
+  .hint{font-size:12px;color:var(--text-low);margin:0 0 34px;font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- Receipt ---------- */
+  .receipt-shell{overflow:hidden;max-height:0;transition:max-height .5s ease;}
+  .receipt-shell.open{max-height:420px;}
+  .receipt{
+    background:var(--paper);color:var(--ink);border-radius:2px;
+    font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.6;
+    padding:22px 20px 20px;margin:6px 0 34px;position:relative;
+    background-image:repeating-linear-gradient(90deg,transparent,transparent 9px,rgba(0,0,0,.05) 9px,rgba(0,0,0,.05) 10px);
+  }
+  .receipt::before{
+    content:'';position:absolute;top:-1px;left:0;right:0;height:8px;
+    background-image:radial-gradient(circle at 8px 4px,var(--ink) 4px,transparent 4.5px);
+    background-size:16px 8px;background-repeat:repeat-x;
+  }
+  .receipt .rline{display:flex;gap:8px;margin-bottom:4px;}
+  .receipt .rlabel{color:var(--stone);flex:0 0 auto;}
+  .receipt .rval{font-weight:500;}
+  .receipt .stamp{
+    display:inline-block;border:2px solid var(--petrol);color:var(--petrol);
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:11px;letter-spacing:.1em;
+    padding:3px 9px;border-radius:4px;transform:rotate(-3deg);margin-bottom:10px;
+  }
+  .receipt .divider{border:none;border-top:1px dashed rgba(0,0,0,.25);margin:12px 0;}
+  .receipt .offline-tag{color:var(--rust);font-size:11px;margin-top:8px;}
+  .loading-line{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-mid);
+    margin:6px 0 34px;min-height:20px;
+  }
+
+  /* ---------- Reference accordion ---------- */
+  .ref-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;flex-wrap:wrap;gap:8px;}
+  .ref-head h2{font-family:'Fraunces',serif;font-weight:600;font-size:20px;margin:0;}
+  .ref-meta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-low);}
+  hr.section-rule{border:none;border-top:1px solid rgba(242,238,227,.12);margin:44px 0 22px;}
+
+  .card-row{border-bottom:1px solid rgba(242,238,227,.1);}
+  .card-row summary{
+    list-style:none;cursor:pointer;padding:14px 2px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .card-row summary::-webkit-details-marker{display:none;}
+  .card-row summary .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;}
+  .card-row summary .name{font-weight:500;font-size:14.5px;flex:1;}
+  .card-row summary .fee{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-mid);}
+  .card-row summary .chevron{color:var(--text-low);transition:transform .2s ease;font-size:12px;}
+  .card-row[open] summary .chevron{transform:rotate(90deg);}
+  .badge{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.04em;padding:2px 7px;border-radius:20px;margin-left:2px;}
+  .badge.best{background:rgba(224,190,126,.15);color:var(--brass-bright);}
+  .badge.cancel{background:rgba(181,75,50,.18);color:#D98567;}
+
+  .card-detail{padding:0 2px 20px 21px;color:var(--text-mid);font-size:13.5px;line-height:1.65;}
+  .card-detail .row{margin-bottom:9px;}
+  .card-detail .k{color:var(--text-low);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:2px;}
+  .card-detail ul{margin:2px 0 0;padding-left:18px;}
+  .card-detail li{margin-bottom:3px;}
+
+  footer.note{
+    margin-top:36px;font-size:12px;color:var(--text-low);line-height:1.6;
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .mini-card, .receipt-shell{transition:none;}
+  }
+  @media (max-width:520px){
+    .fan-stage{height:120px;}
+    .mini-card{width:92px;height:60px;padding:7px 8px;}
+  }
+</style>
+
+<div id="wallet-root">
+  <div class="wrap">
+    <div class="eyebrow">Card wallet · offline reference</div>
+    <h1 class="headline">Which card, boss?</h1>
+    <p class="sub">Type what you're paying for. It'll tell you which of your six cards actually pays you back for it — no internet lookup, just what's on file.</p>
+
+    <div class="fan-stage">
+      <div class="fan" id="fan"></div>
+    </div>
+
+    <div class="terminal">
+      <input id="query-input" type="text" placeholder="e.g. dinner with friends tonight" autocomplete="off" />
+      <button id="swipe-btn">Swipe</button>
+    </div>
+    <div class="hint" id="hint">Press enter, or tap swipe.</div>
+
+    <div id="loading-line" class="loading-line" style="display:none;"></div>
+
+    <div class="receipt-shell" id="receipt-shell">
+      <div class="receipt" id="receipt"></div>
+    </div>
+
+    <hr class="section-rule" />
+
+    <div class="ref-head">
+      <h2>Full reference</h2>
+      <span class="ref-meta" id="ref-meta"></span>
+    </div>
+    <div id="card-list"></div>
+
+    <footer class="note">
+      This reference is fixed data, not a live lookup — fees, rates, and promos change. Ask me in chat to refresh it on a monthly basis (or whenever a card's terms change) and I'll update the file. Not financial advice.
+    </footer>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  var CARD_DB = [
+    {
+      id:'hexagon', name:'RCBC Hexagon Club Privilege Platinum Mastercard', short:'RCBC Hexagon',
+      accent:'var(--brass-bright)',
+      fee:'Free for life', feeNote:'Requires RCBC Hexagon Club membership (₱100,000 average daily balance in a peso account)',
+      interest:'3%/month (36% p.a.)',
+      earn:'1 point per ₱36 — dining, shopping, travel',
+      earnNote:'1 pt/₱125 at supermarkets, drugstores, gas · 1 pt/₱250 on bills via Fast BillsPay · points never expire',
+      perks:[
+        'Unlimited PAGSS lounge access at NAIA Terminal 1',
+        'Purchase protection up to US$200 on e-commerce, plus travel insurance',
+        '0% installment up to 36 months',
+        'Hexagon Club group life insurance up to ₱5,000,000',
+        'Priority banking, waived ATM and branch fees'
+      ],
+      bestFor:'Everyday spend — dining, shopping, travel. The default card to reach for.',
+      income:'No card fee; requires ₱100,000 ADB in a Hexagon Club account',
+      flag:'best', flagLabel:'★ Best value'
+    },
+    {
+      id:'hsbc', name:'HSBC Live+ Visa', short:'HSBC Live+',
+      accent:'var(--petrol-bright)',
+      fee:'₱5,000/yr (currently free-for-life via promo)', feeNote:'Promo: apply new, spend ₱60,000 within 60 days, register in the HSBC PH app — runs through 31 Aug 2026',
+      interest:'3%/month (36% p.a.)',
+      earn:'8% cashback dining · 5% shopping & entertainment · up to 5% travel',
+      earnNote:'Accelerated rate needs ≥₱10,000 spend in the statement cycle, otherwise base rate is 0.2%. Caltex fuel: 6% first fill, then 3%.',
+      perks:[
+        'Cashback capped at ₱1,250/mo (dining+shopping+entertainment) + ₱600/mo Caltex — up to ₱22,200/yr',
+        'Travel insurance up to ₱10,000,000 on charged fares',
+        'US$200 online purchase protection',
+        '0% installment up to 36 months',
+        'Excludes utilities, non-Caltex fuel, insurance, government, tolls, pharmacies'
+      ],
+      bestFor:'Dining, shopping, and entertainment — once you clear ₱10,000/month in those categories.',
+      income:'₱400,000/yr minimum',
+      flag:null
+    },
+    {
+      id:'jcb', name:'RCBC Platinum JCB', short:'RCBC JCB',
+      accent:'var(--petrol-dim)',
+      fee:'₱3,600/yr', feeNote:'Up to 3 supplementary cards free, then ₱1,800 each',
+      interest:'3%/month (36% p.a.)',
+      earn:'1 point per ₱25 spent in Japan · roughly 1 pt/₱36 on local discretionary spend',
+      earnNote:'Points never expire; convertible to AIRMILES, cash rebates, or vouchers',
+      perks:[
+        'JCB LoungeKey worldwide + PAGSS (₱3,000 fee refunded after ₱70,000 overseas spend in 30 days)',
+        'Travel insurance up to ₱1,000,000',
+        '1.68% promo forex fee vs 3.5% standard — reconfirm the promo is still live before relying on it',
+        '0% installment on purchases made abroad',
+        '24/7 multilingual concierge, golf benefits'
+      ],
+      bestFor:'Japan travel and any overseas or forex spend — the cheapest way to pay in foreign currency here.',
+      income:'₱1,200,000/yr minimum',
+      flag:null
+    },
+    {
+      id:'unionbank', name:'UnionBank Gold Visa', short:'UnionBank Gold',
+      accent:'var(--brass-dim)',
+      fee:'₱2,500/yr', feeNote:'Points can be redeemed to offset the annual fee',
+      interest:'3%/month (36% p.a.)',
+      earn:'1 point per ₱35 spent, non-expiring',
+      earnNote:'Redeemable for PAL Mabuhay Miles, Petron loads, SM/Rustan\'s GCs, movie passes, or fee rebate',
+      perks:[
+        'Unlimited Marhaba + PAGSS lounge access (NAIA T1/T3, Davao, Puerto Princesa)',
+        '0% installment up to 36 months at 7,000+ merchants',
+        '3% forex fee',
+        'Legacy product — UnionBank now pushes the Go Rewards line for new applicants'
+      ],
+      bestFor:'Cheap, unlimited airport lounge access for domestic and light international travel.',
+      income:'Not clearly published — treat as entry-to-mid tier',
+      flag:null
+    },
+    {
+      id:'pnb', name:'PNB-PAL Mabuhay Miles NOW Mastercard', short:'PNB PAL NOW',
+      accent:'var(--stone)',
+      fee:'₱1,000/yr', feeNote:'Waived for the first 3 years; supplementary cards free for life',
+      interest:'3%/month (official PNB fee schedule)',
+      earn:'₱58 spent = 1 point = 1 Mabuhay Mile',
+      earnNote:'The weakest earn rate among PNB\'s PAL cards; auto-converts points to miles starting 15 Jul 2026',
+      perks:[
+        '1,000 Mabuhay Miles welcome bonus on activation',
+        '5% off select PAL international fares booked online',
+        'Travel insurance up to ₱1,000,000 on charged round-trip fares',
+        'Purchase protection up to ₱250,000 for first-time cardholders',
+        '2.5% forex fee'
+      ],
+      bestFor:'A simple, low-fee way to bank PAL miles if you fly PAL occasionally.',
+      income:'₱120,000/yr minimum',
+      flag:null
+    },
+    {
+      id:'eastwest', name:'EastWest Privilege/Gold Mastercard', short:'EastWest Privilege',
+      accent:'var(--rust)',
+      fee:'~₱2,500/yr', feeNote:'Exact tier (Privilege ₱1,500 vs Gold ₱2,500) should be confirmed against your own statement',
+      interest:'3%/month (36% p.a.)',
+      earn:'1 point per ₱100 spent — the weakest earn rate of the six',
+      earnNote:'Points convert to eGift/Limitless vouchers, miles, or cash rebates',
+      perks:[
+        'Travel accident/inconvenience insurance up to ₱20,000,000 on charged fares',
+        'No airport lounge access at this tier',
+        '3% forex fee',
+        '2026 fee increases: over-limit fee to ₱800 (from 20 Aug), quasi-cash fee 5% (from 16 Jun)'
+      ],
+      bestFor:'Nothing standout — its one strong perk (travel insurance) is matched or beaten by four other cards here.',
+      income:'~₱480,000/yr for the Gold tier',
+      flag:'cancel', flagLabel:'⚠ Consider canceling'
+    }
+  ];
+
+  var REF_DATE = 'August 9, 2026';
+
+  function buildSystemPrompt(){
+    var cardsText = CARD_DB.map(function(c){
+      return '- ' + c.name + ' (short name: "' + c.short + '")\n' +
+        '  Fee: ' + c.fee + '. ' + c.feeNote + '\n' +
+        '  Interest: ' + c.interest + '\n' +
+        '  Earn: ' + c.earn + '. ' + c.earnNote + '\n' +
+        '  Perks: ' + c.perks.join('; ') + '\n' +
+        '  Best for: ' + c.bestFor + '\n' +
+        '  Income requirement: ' + c.income +
+        (c.flag ? ('\n  NOTE: ' + c.flagLabel) : '');
+    }).join('\n\n');
+
+    return "You are a card-routing assistant for one person's real Philippine credit card wallet of exactly six cards. " +
+      "Answer using ONLY the reference data below. Do not use outside knowledge about these banks, and never invent figures. Reference data as of " + REF_DATE + ".\n\n" +
+      "CARDS:\n" + cardsText + "\n\n" +
+      "KNOWN CAVEATS: EastWest's exact tier/fee needs confirming against the user's own statement. HSBC Live+'s forex fee for this PH card is unconfirmed. PNB's interest rate is officially 3%/month though one comparison site lists 3.25%. UnionBank Gold Visa's minimum income was never published. RCBC JCB's 1.68% forex rate is a promotional rate that should be reconfirmed periodically.\n\n" +
+      "TASK: The user will type a short question, phrase, or scenario (e.g. \"buying a plane ticket to Tokyo\" or \"dinner with friends\"). Recommend the ONE best card from the six above, plus optionally one runner-up. If the input isn't a spending scenario at all, say so plainly in WHY and set CARD to N/A.\n\n" +
+      "Respond in EXACTLY this three-line format and nothing else — no markdown, no preamble, no extra lines:\n" +
+      "CARD: <card short name, or \"N/A\">\n" +
+      "WHY: <one or two plain, specific sentences citing the actual fee, rate, or perk that makes it the pick>\n" +
+      "ALT: <a runner-up short name and a short reason, or \"None\">";
+  }
+
+  var KEYWORDS = {
+    hexagon:['dining','restaurant','lunch','dinner','shopping','mall','everyday','groceries','grocery','coffee','food','date','supermarket'],
+    hsbc:['cashback','entertainment','movie','concert','fast food','delivery','caltex','fuel','gas','shopping'],
+    jcb:['japan','tokyo','osaka','kyoto','overseas','abroad','forex','foreign','dollar','yen','international','lounge'],
+    unionbank:['lounge','airport','layover','domestic flight'],
+    pnb:['pal','philippine airlines','miles','mabuhay','flight','ticket','airfare'],
+    eastwest:[]
+  };
+
+  function fallbackMatch(q){
+    var lower = q.toLowerCase();
+    var scores = {};
+    CARD_DB.forEach(function(c){ scores[c.id] = 0; });
+    Object.keys(KEYWORDS).forEach(function(id){
+      KEYWORDS[id].forEach(function(w){ if(lower.indexOf(w) !== -1) scores[id] += 1; });
+    });
+    var bestId = 'hexagon', bestScore = -1;
+    Object.keys(scores).forEach(function(id){
+      if(scores[id] > bestScore){ bestScore = scores[id]; bestId = id; }
+    });
+    var card = CARD_DB.filter(function(c){ return c.id === bestId; })[0];
+    return { card: card.short, why: card.bestFor, alt: 'None', offline: true };
+  }
+
+  function parseResponse(text){
+    var lines = text.split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
+    var card = 'N/A', why = '', alt = 'None';
+    lines.forEach(function(l){
+      var up = l.toUpperCase();
+      if(up.indexOf('CARD:') === 0) card = l.slice(5).trim();
+      else if(up.indexOf('WHY:') === 0) why = l.slice(4).trim();
+      else if(up.indexOf('ALT:') === 0) alt = l.slice(4).trim();
+    });
+    if(!why) why = text;
+    return { card: card, why: why, alt: alt };
+  }
+
+  async function getRecommendation(query){
+    try{
+      var res = await fetch('/.netlify/functions/card-recommend', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({
+          model:'claude-sonnet-4-6',
+          max_tokens:300,
+          system: buildSystemPrompt(),
+          messages:[{ role:'user', content: query }]
+        })
+      });
+      if(!res.ok) throw new Error('bad status ' + res.status);
+      var data = await res.json();
+      var text = (data.content || []).map(function(b){ return b.text || ''; }).join('\n').trim();
+      if(!text) throw new Error('empty response');
+      return parseResponse(text);
+    }catch(e){
+      return fallbackMatch(query);
+    }
+  }
+
+  function findCardByShort(str){
+    if(!str) return null;
+    var lower = str.toLowerCase();
+    var hit = CARD_DB.filter(function(c){
+      return lower.indexOf(c.short.toLowerCase()) !== -1 || c.short.toLowerCase().indexOf(lower) !== -1;
+    })[0];
+    return hit || null;
+  }
+
+  // ---------- Render fan ----------
+  var fanEl = document.getElementById('fan');
+  var n = CARD_DB.length;
+  var spread = 130; // total degrees-equivalent spacing in px offset
+  CARD_DB.forEach(function(c, i){
+    var el = document.createElement('div');
+    el.className = 'mini-card';
+    el.dataset.id = c.id;
+    var offset = (i - (n-1)/2);
+    var rot = offset * 7;
+    var tx = offset * 44;
+    el.style.transform = 'translateX(-50%) translateX(' + tx + 'px) rotate(' + rot + 'deg)';
+    el.innerHTML = '<div class="stripe" style="background:' + c.accent + '"></div>' +
+                    '<div class="lbl">' + c.short + '</div>';
+    fanEl.appendChild(el);
+  });
+
+  function updateFan(matchedId){
+    var els = fanEl.querySelectorAll('.mini-card');
+    els.forEach(function(el){
+      var base = el.style.transform.split(' rotate(')[0];
+      if(!matchedId){
+        el.classList.remove('dim','active');
+        return;
+      }
+      if(el.dataset.id === matchedId){
+        el.classList.add('active');
+        el.classList.remove('dim');
+        el.style.transform = base + ' translateY(-14px) rotate(0deg) scale(1.06)';
+      } else {
+        el.classList.add('dim');
+        el.classList.remove('active');
+      }
+    });
+  }
+
+  // ---------- Render reference list ----------
+  var listEl = document.getElementById('card-list');
+  CARD_DB.forEach(function(c){
+    var details = document.createElement('details');
+    details.className = 'card-row';
+    var badge = c.flag ? ('<span class="badge ' + c.flag + '">' + c.flagLabel + '</span>') : '';
+    details.innerHTML =
+      '<summary>' +
+        '<span class="dot" style="background:' + c.accent + '"></span>' +
+        '<span class="name">' + c.short + badge + '</span>' +
+        '<span class="fee">' + c.fee + '</span>' +
+        '<span class="chevron">&#9656;</span>' +
+      '</summary>' +
+      '<div class="card-detail">' +
+        '<div class="row"><span class="k">Interest</span>' + c.interest + '</div>' +
+        '<div class="row"><span class="k">Earn</span>' + c.earn + ' — ' + c.earnNote + '</div>' +
+        '<div class="row"><span class="k">Perks</span><ul>' + c.perks.map(function(p){ return '<li>' + p + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="row"><span class="k">Best for</span>' + c.bestFor + '</div>' +
+        '<div class="row"><span class="k">Income requirement</span>' + c.income + '</div>' +
+      '</div>';
+    listEl.appendChild(details);
+  });
+  document.getElementById('ref-meta').textContent = 'Reference set ' + REF_DATE;
+
+  // ---------- Wiring ----------
+  var input = document.getElementById('query-input');
+  var btn = document.getElementById('swipe-btn');
+  var loadingLine = document.getElementById('loading-line');
+  var receiptShell = document.getElementById('receipt-shell');
+  var receiptEl = document.getElementById('receipt');
+  var hint = document.getElementById('hint');
+
+  var LOADING_MSGS = ['reading chip...', 'checking the reference...', 'comparing perks...', 'printing slip...'];
+  var loadingTimer = null;
+
+  function startLoading(){
+    var i = 0;
+    loadingLine.style.display = 'block';
+    loadingLine.textContent = LOADING_MSGS[0];
+    loadingTimer = setInterval(function(){
+      i = (i + 1) % LOADING_MSGS.length;
+      loadingLine.textContent = LOADING_MSGS[i];
+    }, 550);
+  }
+  function stopLoading(){
+    clearInterval(loadingTimer);
+    loadingLine.style.display = 'none';
+  }
+
+  function renderReceipt(result, queryText){
+    var matched = findCardByShort(result.card);
+    var now = new Date();
+    var timeStr = now.toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' });
+
+    var html = '<div class="stamp">APPROVED</div>';
+    html += '<div class="rline"><span class="rlabel">FOR&nbsp;</span><span class="rval">' + escapeHtml(queryText) + '</span></div>';
+    html += '<hr class="divider" />';
+    html += '<div class="rline"><span class="rlabel">CARD</span><span class="rval">' + escapeHtml(result.card || 'N/A') + '</span></div>';
+    html += '<div class="rline"><span class="rlabel">WHY&nbsp;&nbsp;</span><span class="rval">' + escapeHtml(result.why || '') + '</span></div>';
+    if(result.alt && result.alt.toLowerCase() !== 'none'){
+      html += '<div class="rline"><span class="rlabel">ALT&nbsp;&nbsp;</span><span class="rval">' + escapeHtml(result.alt) + '</span></div>';
+    }
+    html += '<hr class="divider" />';
+    html += '<div class="rline" style="font-size:11px;color:var(--stone);"><span>' + timeStr + ' · REF ' + REF_DATE + '</span></div>';
+    if(result.offline){
+      html += '<div class="offline-tag">Offline estimate — keyword match against reference data only.</div>';
+    }
+    receiptEl.innerHTML = html;
+    receiptShell.classList.add('open');
+    updateFan(matched ? matched.id : null);
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  async function handleSubmit(){
+    var q = input.value.trim();
+    if(!q) return;
+    btn.disabled = true;
+    hint.style.opacity = '0';
+    startLoading();
+    var result = await getRecommendation(q);
+    stopLoading();
+    btn.disabled = false;
+    renderReceipt(result, q);
+  }
+
+  btn.addEventListener('click', handleSubmit);
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter') handleSubmit();
+  });
+
+})();
+</script>
